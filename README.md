@@ -61,7 +61,7 @@ python scripts\m0_naive.py
 :: ...etc
 ```
 
-See `scripts/README.md` for full per-script docs and troubleshooting.
+See `code/scripts/README.md` for full per-script docs and troubleshooting.
 
 ## Eval scope: 30 questions per module
 
@@ -89,7 +89,7 @@ Different modules win on different categories — that's the whole point. M2's h
 For fast iteration during dev — or to cut cost on a dry-run — edit the `evaluate_async(...)` call near the bottom of any module script and pass `sample=N`:
 
 ```python
-# In scripts/m0_naive.py (and m2_hybrid.py, m3_contextual.py, m4_decomposition.py, m5_agentic.py)
+# In code/scripts/m0_naive.py (and m2_hybrid.py, m3_contextual.py, m4_decomposition.py, m5_agentic.py)
 
 # Default — runs all 30 goldset questions
 await evaluate_async(naive_query, "M0_naive")
@@ -115,17 +115,19 @@ The goldset is sequential (10 exact_match, then 10 cross_section, then 10 multi_
 
 **Cap M5's per-question cost** by lowering the iteration limit. In `m5_agentic.py`'s `should_continue` function: change `s["iterations"] >= 3` to `>= 2`. Caps each agent invocation at 2 retrieve+judge cycles instead of 3.
 
-## What's in this folder
+## Repo layout
 
-| File / dir | Purpose |
+| Path | Purpose |
 |---|---|
-| **`scripts/`** | **Run these. One Python file per module.** |
-| `data/k8s-docs/` | The corpus (populated by `download_data.py`). |
-| `goldset.json` | 30 evaluation questions (10 exact-match / 10 cross-section / 10 multi-hop). |
-| `data_manifest.txt` | List of K8s doc paths to fetch. |
-| `download_data.py` | Idempotent fetcher. Safe to re-run. |
-| `requirements.txt` | Pinned deps. |
-| `sanity_check.py` | Pre-session validator. |
+| **`code/scripts/`** | **Run these. One Python file per module (M0/M2/M3/M4/M5) plus `common.py` and `show_results.py`.** |
+| `code/data/k8s-docs/` | The corpus (72 markdown files, fetched by `code/download_data.py`; already committed for instant start). |
+| `code/goldset.json` | 30 evaluation questions (10 exact-match / 10 cross-section / 10 multi-hop). |
+| `code/data_manifest.txt` | List of K8s doc paths to fetch. |
+| `code/download_data.py` | Idempotent corpus fetcher. Safe to re-run. |
+| `code/requirements.txt` | Pinned deps. |
+| `code/sanity_check.py` | Pre-session validator. |
+| `code/.env.example` | Template for the API key file. |
+| `outskill_brand_deck/` | The slide deck used in the live session. |
 
 ## The 3 canonical test queries
 
@@ -158,7 +160,7 @@ Threaded through every module. Naive RAG fails on Q1 and Q3, returns half-truths
 - **Agent**: LangGraph
 - **Eval**: RAGAS 0.4 collections API (`Faithfulness`, `AnswerRelevancy`) — async-driven per-sample, no executor
 
-Models are configurable in one place — `scripts/common.py`. Swap to OpenAI / Gemini / Qwen / a `:free` variant in one line.
+Models are configurable in one place — `code/scripts/common.py`. Swap to OpenAI / Gemini / Qwen / a `:free` variant in one line.
 
 ## Reading the scoreboard
 
@@ -194,24 +196,24 @@ After running M0–M5, `python scripts/show_results.py` prints a comparison tabl
 
 ## Re-running cleanly
 
-State that persists between runs:
-- `scripts/.ctx_nodes.json` — the 800 contextualized chunks (M3's expensive step). Delete to force re-contextualization.
-- `scripts/eval_results.json` — the running scoreboard. Delete to start fresh.
+State that persists between runs (paths from repo root):
+- `code/scripts/.ctx_nodes.json` — the 800 contextualized chunks (M3's expensive step). Delete to force re-contextualization.
+- `code/scripts/eval_results.json` — the running scoreboard. Delete to start fresh.
 - HuggingFace model cache — `~/.cache/huggingface/` on macOS/Linux, `%USERPROFILE%\.cache\huggingface\` on Windows. Leave alone unless you want to redownload.
 
 **macOS / Linux:**
 ```bash
-rm -f scripts/.ctx_nodes.json scripts/eval_results.json
+rm -f code/scripts/.ctx_nodes.json code/scripts/eval_results.json
 ```
 
 **Windows (PowerShell):**
 ```powershell
-Remove-Item -ErrorAction SilentlyContinue scripts\.ctx_nodes.json, scripts\eval_results.json
+Remove-Item -ErrorAction SilentlyContinue code\scripts\.ctx_nodes.json, code\scripts\eval_results.json
 ```
 
 **Windows (cmd):**
 ```cmd
-del /q scripts\.ctx_nodes.json scripts\eval_results.json 2>nul
+del /q code\scripts\.ctx_nodes.json code\scripts\eval_results.json 2>nul
 ```
 
 ## Data licensing
