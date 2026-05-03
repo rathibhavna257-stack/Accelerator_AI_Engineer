@@ -127,6 +127,9 @@ The goldset is sequential (10 exact_match, then 10 cross_section, then 10 multi_
 | `code/requirements.txt` | Pinned deps. |
 | `code/sanity_check.py` | Pre-session validator. |
 | `code/.env.example` | Template for the API key file. |
+| `RAG_glossary.md` | Engineering-grade definitions of every term used in the session. |
+| `RAG_reading_list.md` | Curated next-steps reading, ordered by what to read first. |
+| `rag_chart.png` | One-page visual reference of the RAG architecture covered in the session. |
 | `outskill_brand_deck/` | The slide deck used in the live session. |
 
 ## The 3 canonical test queries

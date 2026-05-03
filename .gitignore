@@ -33,6 +33,9 @@ node_modules/
 # Local clutter
 *.log
 
+# Raw session transcripts — kept local, not for the public repo
+*transcript*.txt
+
 # Session build artifacts
 **/lancedb_*/
 .lancedb/
